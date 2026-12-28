@@ -497,8 +497,8 @@ def start_server() -> None:
         pixi, "run", "--manifest-path", str(manifest),
         "python", "-m", "uvicorn",
         SERVER_MODULE,
-        "--host", "0.0.0.0",
-        "--port", "8020",
+        "--host", os.environ.get("XTTS_HOST") or "0.0.0.0",
+        "--port", os.environ.get("XTTS_PORT") or "8020",
         "--no-access-log",
     ]
     log.info("Starting XTTS FastAPI server...\n")
