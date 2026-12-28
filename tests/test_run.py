@@ -40,3 +40,31 @@ def test_ensure_coqui_repairs_dependencies_before_rechecking_runtime():
         "transformers>=4.0,<5",
         "numpy>=2.0,<2.5",
     )
+
+
+def _server_command():
+    completed = SimpleNamespace(returncode=0)
+    with patch.object(run.subprocess, "run", return_value=completed) as started, patch.object(
+        run, "_find_pixi", return_value="pixi"
+    ):
+        try:
+            run.start_server()
+        except SystemExit:
+            pass
+    return started.call_args.args[0]
+
+
+def test_the_server_listens_where_the_environment_says(monkeypatch):
+    monkeypatch.setenv("XTTS_HOST", "127.0.0.1")
+    monkeypatch.setenv("XTTS_PORT", "8021")
+    command = _server_command()
+    assert command[command.index("--host") + 1] == "127.0.0.1"
+    assert command[command.index("--port") + 1] == "8021"
+
+
+def test_the_server_keeps_its_address_without_a_choice(monkeypatch):
+    monkeypatch.delenv("XTTS_HOST", raising=False)
+    monkeypatch.delenv("XTTS_PORT", raising=False)
+    command = _server_command()
+    assert command[command.index("--host") + 1] == "0.0.0.0"
+    assert command[command.index("--port") + 1] == "8020"
